@@ -448,6 +448,94 @@ import { AuthService } from '../../../../core/services/auth.service';
 
       </div>
 
+      <!-- Stage 1 Security Modal: Transfer PIN Verification (Enforced on ALL Fund Transfers) -->
+      @if (showPinModal()) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in font-sans">
+          <div class="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-2xl p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto">
+            
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-[#003432] text-[#0BB4D2] flex items-center justify-center text-lg shadow-xs shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                </div>
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0BB4D2] bg-teal-50 px-2 py-0.5 rounded border border-teal-200/80">
+                    Security Authorization
+                  </span>
+                  <h3 class="text-base font-black text-slate-900 mt-0.5">
+                    Enter Transfer PIN
+                  </h3>
+                </div>
+              </div>
+              <button (click)="closePinModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none cursor-pointer">&times;</button>
+            </div>
+
+            <!-- Transfer Intent Summary Badge -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs space-y-1.5">
+              <div class="flex items-center justify-between text-slate-500 text-[11px]">
+                <span>Authorizing Disbursement:</span>
+                <span class="font-bold text-slate-700 uppercase">{{ pendingTransferType === 'EXTERNAL' ? (form.type === 'DT' ? 'Domestic Wire' : form.type === 'IT' ? 'SWIFT Wire' : 'Local Wire') : 'Internal Transfer' }}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-black text-slate-900 text-lg font-tabular">
+                  &#36;{{ (pendingTransferType === 'EXTERNAL' ? totalDebit() : (internalForm.amount || 0)) | number:'1.2-2' }}
+                </span>
+                <span class="text-slate-600 font-semibold truncate max-w-[180px] text-right">
+                  To: <strong class="text-slate-900">{{ pendingTransferType === 'EXTERNAL' ? form.rname : internalForm.recipient }}</strong>
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-4 text-xs">
+              <p class="text-slate-600 leading-relaxed">
+                Please enter your confidential 4 to 6-digit Account Transfer PIN to sign and release this transaction.
+              </p>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    Transaction / Transfer PIN *
+                  </label>
+                  <button type="button" (click)="toggleShowPin()" class="text-[11px] font-bold text-[#0BB4D2] hover:underline cursor-pointer">
+                    {{ showPinText() ? 'Hide PIN' : 'Show PIN' }}
+                  </button>
+                </div>
+
+                <div class="relative">
+                  <input [type]="showPinText() ? 'text' : 'password'" 
+                         [(ngModel)]="transferPin" 
+                         maxlength="6"
+                         autofocus
+                         placeholder="••••"
+                         (keyup.enter)="submitPinAuthorization()"
+                         class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center tracking-[0.5em] text-lg font-mono font-bold bg-white focus:ring-2 focus:ring-[#003432] focus:border-transparent outline-none">
+                </div>
+                <span class="text-[11px] text-slate-400 mt-1.5 block">
+                  Never share your transaction PIN with anyone. Obsidian Trust Bancorp will never request your PIN via unsolicited call.
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+              <button (click)="closePinModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+                Cancel
+              </button>
+              <button (click)="submitPinAuthorization()" 
+                      [disabled]="isVerifyingPin() || !transferPin"
+                      class="bg-[#003432] hover:bg-[#002625] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-2 cursor-pointer">
+                @if (isVerifyingPin()) {
+                  <span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                  <span>Authenticating...</span>
+                } @else {
+                  <span>Authorize &amp; Continue &rarr;</span>
+                }
+              </button>
+            </div>
+
+          </div>
+        </div>
+      }
+
       <!-- Multi-Stage Clearance Authorization Modal (Enforcing Admin Toggled Codes) -->
       @if (showClearanceModal()) {
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fade-in font-sans">
@@ -541,12 +629,30 @@ export class FundTransferComponent implements OnInit {
   imfCode: string = 'IMF-9904';
   accountStatus: string = 'ACTIVE';
 
-  // Clearance Modal Queue State
+  // Transfer PIN Authorization Modal State
+  showPinModal = signal<boolean>(false);
+  transferPin: string = '';
+  showPinText = signal<boolean>(false);
+  isVerifyingPin = signal<boolean>(false);
+  verifiedPin: string = '';
+  pendingTransferType: 'EXTERNAL' | 'INTERNAL' = 'EXTERNAL';
+
+  // Clearance Modal Queue State (Triggered ONLY after Transfer PIN is verified)
   showClearanceModal = signal<boolean>(false);
   activeQueue = signal<Array<'COT' | 'TAX' | 'IMF'>>([]);
   queueIndex = signal<number>(0);
   inputCode: string = '';
   collectedCodes = { cotCode: '', taxCode: '', imfCode: '' };
+
+  toggleShowPin() {
+    this.showPinText.update(v => !v);
+  }
+
+  closePinModal() {
+    this.showPinModal.set(false);
+    this.transferPin = '';
+    this.isVerifyingPin.set(false);
+  }
 
   currentQueueCodeType(): 'COT' | 'TAX' | 'IMF' | null {
     const q = this.activeQueue();
@@ -644,25 +750,92 @@ export class FundTransferComponent implements OnInit {
       return;
     }
 
-    // Build list of clearance codes toggled ON by admin for this user
-    const q: Array<'COT' | 'TAX' | 'IMF'> = [];
-    if (this.cotRequired()) q.push('COT');
-    if (this.taxRequired()) q.push('TAX');
-    if (this.imfRequired()) q.push('IMF');
+    // Step 1: ALWAYS prompt for Transfer PIN first
+    this.pendingTransferType = 'EXTERNAL';
+    this.transferPin = '';
+    this.showPinModal.set(true);
+  }
 
-    this.activeQueue.set(q);
-    this.queueIndex.set(0);
-    this.collectedCodes = { cotCode: '', taxCode: '', imfCode: '' };
-    this.inputCode = '';
-
-    // If no clearance codes are enforced by admin, execute transfer immediately
-    if (q.length === 0) {
-      this.executeWireTransfer();
+  submitInternalTransfer() {
+    if (this.accountStatus === 'INACTIVE') {
+      this.modalService.alert({ title: 'Account Inactive', message: 'This account is currently inactive. Transfers are disabled. Kindly contact customer support.', type: 'danger' });
       return;
     }
 
-    // Otherwise prompt for each required code in sequence
-    this.showClearanceModal.set(true);
+    const amt = parseFloat(String(this.internalForm.amount));
+    if (isNaN(amt) || amt <= 0) {
+      this.modalService.alert({ title: 'Invalid Amount', message: 'Please enter a valid amount.', type: 'danger' });
+      return;
+    }
+
+    if (!this.internalForm.recipient) {
+      this.modalService.alert({ title: 'Recipient Required', message: 'Please enter the recipient email address or account number.', type: 'warning' });
+      return;
+    }
+
+    if (amt > this.availableBalance) {
+      this.modalService.alert({ title: 'Insufficient Balance', message: 'Your available balance is insufficient.', type: 'danger' });
+      return;
+    }
+
+    // Step 1: ALWAYS prompt for Transfer PIN first
+    this.pendingTransferType = 'INTERNAL';
+    this.transferPin = '';
+    this.showPinModal.set(true);
+  }
+
+  submitPinAuthorization() {
+    const pin = (this.transferPin || '').trim();
+    if (!pin || pin.length < 4) {
+      this.modalService.alert({ 
+        title: 'PIN Required', 
+        message: 'Please enter your 4 to 6-digit transaction PIN to authorize this transfer.', 
+        type: 'warning' 
+      });
+      return;
+    }
+
+    this.isVerifyingPin.set(true);
+    this.accountService.verifyTransferPin(pin).subscribe({
+      next: () => {
+        this.isVerifyingPin.set(false);
+        this.verifiedPin = pin;
+        this.showPinModal.set(false);
+
+        // ONLY AFTER PIN is successfully verified:
+        // Check if Admin has toggled on COT, Tax, or IMF clearance codes!
+        if (this.pendingTransferType === 'EXTERNAL') {
+          const q: Array<'COT' | 'TAX' | 'IMF'> = [];
+          if (this.cotRequired()) q.push('COT');
+          if (this.taxRequired()) q.push('TAX');
+          if (this.imfRequired()) q.push('IMF');
+
+          this.activeQueue.set(q);
+          this.queueIndex.set(0);
+          this.collectedCodes = { cotCode: '', taxCode: '', imfCode: '' };
+          this.inputCode = '';
+
+          // If no clearance codes are enforced by admin, execute transfer immediately
+          if (q.length === 0) {
+            this.executeWireTransfer();
+          } else {
+            // Prompt for COT, Tax, or IMF as toggled by Admin
+            this.showClearanceModal.set(true);
+          }
+        } else {
+          // Internal transfers complete directly once PIN is verified
+          this.executeInternalTransfer();
+        }
+      },
+      error: (err) => {
+        this.isVerifyingPin.set(false);
+        this.modalService.alert({
+          title: 'Incorrect Transfer PIN',
+          message: err?.error?.message || 'The Transfer PIN entered is incorrect. Please verify your transaction PIN and try again.',
+          type: 'danger'
+        });
+      }
+    });
   }
 
   submitClearanceStep() {
@@ -730,6 +903,7 @@ export class FundTransferComponent implements OnInit {
       amt: this.form.amt!,
       comment: this.form.comment,
       saveBeneficiary: this.form.saveBeneficiary,
+      pin: this.verifiedPin,
       cotCode: this.collectedCodes.cotCode,
       taxCode: this.collectedCodes.taxCode,
       imfCode: this.collectedCodes.imfCode
@@ -750,28 +924,14 @@ export class FundTransferComponent implements OnInit {
     });
   }
 
-  submitInternalTransfer() {
-    if (this.accountStatus === 'INACTIVE') {
-      this.modalService.alert({ title: 'Account Inactive', message: 'This account is currently inactive. Transfers are disabled. Kindly contact customer support.', type: 'danger' });
-      return;
-    }
-
+  executeInternalTransfer() {
     const amt = parseFloat(String(this.internalForm.amount));
-    if (isNaN(amt) || amt <= 0) {
-      this.modalService.alert({ title: 'Invalid Amount', message: 'Please enter a valid amount.', type: 'danger' });
-      return;
-    }
-
-    if (amt > this.availableBalance) {
-      this.modalService.alert({ title: 'Insufficient Balance', message: 'Your available balance is insufficient.', type: 'danger' });
-      return;
-    }
-
     this.isSubmitting = true;
     this.accountService.createInternalTransfer({
       recipientIdentifier: this.internalForm.recipient,
       amount: amt,
-      narration: this.internalForm.narration
+      narration: this.internalForm.narration,
+      pin: this.verifiedPin
     }).subscribe({
       next: (res) => {
         this.isSubmitting = false;

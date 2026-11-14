@@ -191,7 +191,11 @@ export class AccountService {
     return this.http.post('/api/v1/wallets/convert', payload);
   }
 
-  // Funds Transfer (Standard & Internal Peer-to-Peer)
+  // Funds Transfer (Standard, Internal & PIN Verification)
+  verifyTransferPin(pin: string): Observable<{ success: boolean; status: string; message: string }> {
+    return this.http.post<{ success: boolean; status: string; message: string }>('/api/v1/transfers/verify-pin', { pin });
+  }
+
   createTransfer(payload: {
     rname: string;
     rbank: string;
@@ -202,6 +206,7 @@ export class AccountService {
     amt: string | number;
     comment?: string;
     saveBeneficiary?: boolean;
+    pin: string;
     cotCode?: string;
     taxCode?: string;
     imfCode?: string;
@@ -213,6 +218,7 @@ export class AccountService {
     recipientIdentifier: string;
     amount: string | number;
     narration?: string;
+    pin: string;
   }): Observable<any> {
     return this.http.post('/api/v1/transfers/internal', payload);
   }
