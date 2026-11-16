@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://backend-cuwv.onrender.com/api/:path*"
+      "destination": "https://backend-zpue.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
