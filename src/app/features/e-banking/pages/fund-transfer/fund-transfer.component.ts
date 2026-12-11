@@ -36,15 +36,15 @@ import { AuthService } from '../../../../core/services/auth.service';
         </div>
       </div>
 
-      <!-- Inactive Account Banner -->
-      @if (accountStatus === 'INACTIVE') {
+      <!-- Restricted Account Banner -->
+      @if (accountStatus !== 'ACTIVE') {
         <div class="rounded-2xl p-4 bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-3 shadow-sm">
           <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
           </svg>
           <div class="text-xs sm:text-sm">
-            <p class="font-bold text-amber-900">Account Inactive — Transfers Disabled</p>
-            <p class="text-amber-800 mt-0.5">This account is currently inactive. Outward transfers and wire dispatches are disabled. Please contact customer support to activate your account.</p>
+            <p class="font-bold text-amber-900">Account {{ accountStatus }} — Transfers Disabled</p>
+            <p class="text-amber-800 mt-0.5">This account is currently {{ accountStatus.toLowerCase() }}. Outward transfers and wire dispatches are disabled. Please contact customer support to activate your account.</p>
           </div>
         </div>
       }
@@ -270,7 +270,7 @@ import { AuthService } from '../../../../core/services/auth.service';
                 <div>
                   <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Recipient Email or Account Number *</label>
                   <input type="text" [(ngModel)]="internalForm.recipient" name="recipient" required
-                         placeholder="e.g. client@example.com or VA-1029384756"
+                         placeholder="e.g. client@example.com or OTB-8839201948"
                          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-[#003432] focus:border-transparent outline-none transition">
                   <span class="text-[11px] text-slate-400 mt-1 block">You can send funds to any registered client using their email or Obsidian Trust Bancorp account number.</span>
                 </div>
@@ -688,9 +688,6 @@ export class FundTransferComponent implements OnInit {
       next: (res) => {
         if (res.data?.account) {
           this.availableBalance = parseFloat(res.data.account.availableBalance || '0');
-          this.cotCode = res.data.account.cotCode || 'COT-7749';
-          this.taxCode = res.data.account.taxCode || 'TAX-8821';
-          this.imfCode = res.data.account.imfCode || 'IMF-9904';
           this.cotRequired.set(!!res.data.account.cotRequired);
           this.taxRequired.set(!!res.data.account.taxRequired);
           this.imfRequired.set(!!res.data.account.imfRequired);
@@ -735,8 +732,8 @@ export class FundTransferComponent implements OnInit {
   }
 
   confirmAndSubmit() {
-    if (this.accountStatus === 'INACTIVE') {
-      this.modalService.alert({ title: 'Account Inactive', message: 'This account is currently inactive. Transfers are disabled. Kindly contact customer support.', type: 'danger' });
+    if (this.accountStatus !== 'ACTIVE') {
+      this.modalService.alert({ title: 'Account Restricted', message: `This account is currently ${this.accountStatus.toLowerCase()}. Transfers are disabled. Kindly contact customer support.`, type: 'danger' });
       return;
     }
 
@@ -757,8 +754,8 @@ export class FundTransferComponent implements OnInit {
   }
 
   submitInternalTransfer() {
-    if (this.accountStatus === 'INACTIVE') {
-      this.modalService.alert({ title: 'Account Inactive', message: 'This account is currently inactive. Transfers are disabled. Kindly contact customer support.', type: 'danger' });
+    if (this.accountStatus !== 'ACTIVE') {
+      this.modalService.alert({ title: 'Account Restricted', message: `This account is currently ${this.accountStatus.toLowerCase()}. Transfers are disabled. Kindly contact customer support.`, type: 'danger' });
       return;
     }
 
@@ -849,39 +846,16 @@ export class FundTransferComponent implements OnInit {
       return;
     }
 
+    // Collect entered clearance code securely; authoritative validation happens server-side on POST /transfers
     if (currentType === 'COT') {
-      if (entered.toUpperCase() !== (this.cotCode || '').toUpperCase()) {
-        this.modalService.alert({ 
-          title: 'Invalid COT Code', 
-          message: 'The Cost of Transfer (COT) authorization code entered is invalid. Please contact the Compliance & Settlement Desk to obtain your valid clearance code.', 
-          type: 'danger' 
-        });
-        return;
-      }
       this.collectedCodes.cotCode = entered;
     } else if (currentType === 'TAX') {
-      if (entered.toUpperCase() !== (this.taxCode || '').toUpperCase()) {
-        this.modalService.alert({ 
-          title: 'Invalid Tax Clearance Code', 
-          message: 'The Tax Clearance Certificate code entered is invalid. Please contact the Treasury Compliance Desk to obtain your valid clearance code.', 
-          type: 'danger' 
-        });
-        return;
-      }
       this.collectedCodes.taxCode = entered;
     } else if (currentType === 'IMF') {
-      if (entered.toUpperCase() !== (this.imfCode || '').toUpperCase()) {
-        this.modalService.alert({ 
-          title: 'Invalid IMF Code', 
-          message: 'The International Monetary Fund (IMF) cross-border protocol code entered is invalid. Please contact the Compliance Desk to obtain your valid clearance code.', 
-          type: 'danger' 
-        });
-        return;
-      }
       this.collectedCodes.imfCode = entered;
     }
 
-    // Advance queue or complete
+    // Advance queue or submit for server-side verification & execution
     if (idx + 1 < q.length) {
       this.queueIndex.update(i => i + 1);
       this.inputCode = '';

@@ -24,15 +24,15 @@ import { Deposit } from '../../../../core/models/bank.models';
         </a>
       </div>
 
-      <!-- Inactive Account Banner -->
-      @if (accountStatus === 'INACTIVE') {
+      <!-- Restricted Account Banner -->
+      @if (accountStatus !== 'ACTIVE') {
         <div class="rounded-2xl p-4 bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-3 shadow-sm">
           <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
           </svg>
           <div class="text-xs sm:text-sm">
-            <p class="font-bold text-amber-900">Account Inactive — Deposits Disabled</p>
-            <p class="text-amber-800 mt-0.5">This account is currently inactive. Inward remittances and check deposits are disabled. Please contact customer support to activate your account.</p>
+            <p class="font-bold text-amber-900">Account {{ accountStatus }} — Deposits Disabled</p>
+            <p class="text-amber-800 mt-0.5">This account is currently {{ accountStatus.toLowerCase() }}. Inward remittances and check deposits are disabled. Please contact customer support to activate your account.</p>
           </div>
         </div>
       }
@@ -78,7 +78,7 @@ import { Deposit } from '../../../../core/models/bank.models';
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Deposit Amount *</label>
                 <div class="relative">
-                  <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold text-base">$</span>
+                  <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold text-base">{{ getCurrencySymbol(form.currency) }}</span>
                   <input type="number" [(ngModel)]="form.amount" name="amount" required min="1" step="0.01"
                          class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 font-tabular text-lg font-bold text-slate-800 bg-white focus:ring-2 focus:ring-[#003432] outline-none" placeholder="5000.00">
                 </div>
@@ -166,7 +166,7 @@ import { Deposit } from '../../../../core/models/bank.models';
                   <div class="flex items-start justify-between gap-2">
                     <div>
                       <div class="font-bold text-base text-slate-900 font-nunito font-tabular">
-                        <span>$</span>{{ d.amount | number:'1.2-2' }} <span class="text-xs text-slate-500 font-normal">({{ d.currency }})</span>
+                        {{ getCurrencySymbol(d.currency) }}{{ d.amount | number:'1.2-2' }} <span class="text-xs text-slate-500 font-normal">({{ d.currency }})</span>
                       </div>
                       <div class="text-[11px] text-[#0BB4D2] font-mono mt-0.5 font-bold">{{ d.reference_number }}</div>
                     </div>
@@ -251,9 +251,16 @@ export class DepositComponent implements OnInit {
     });
   }
 
+  getCurrencySymbol(currency?: string): string {
+    if (currency === 'EUR') return '€';
+    if (currency === 'GBP') return '£';
+    if (currency === 'NGN') return '₦';
+    return '$';
+  }
+
   submitDeposit(): void {
-    if (this.accountStatus === 'INACTIVE') {
-      this.modalService.alert('Account Inactive', 'This account is currently inactive. Deposits are disabled. Kindly contact customer support.', 'error');
+    if (this.accountStatus !== 'ACTIVE') {
+      this.modalService.alert('Account Restricted', `This account is currently ${this.accountStatus.toLowerCase()}. Deposits are disabled. Kindly contact customer support.`, 'error');
       return;
     }
 
@@ -267,6 +274,7 @@ export class DepositComponent implements OnInit {
     }
 
     this.submitting = true;
+    const sym = this.getCurrencySymbol(this.form.currency);
     this.accountService.createDeposit({
       ...this.form,
       amount: this.form.amount
@@ -275,7 +283,7 @@ export class DepositComponent implements OnInit {
         this.submitting = false;
         this.modalService.alert(
           'Deposit Received',
-          `Your deposit of $${this.form.amount} has been received under reference ${res.data.referenceNumber}. Funds will be credited to your available balance upon clearance.`,
+          `Your deposit of ${sym}${this.form.amount} (${this.form.currency}) has been received under reference ${res.data.referenceNumber}. Funds will be credited to your available balance upon clearance.`,
           'success'
         );
         this.form.amount = null;

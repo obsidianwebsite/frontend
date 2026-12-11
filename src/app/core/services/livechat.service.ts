@@ -97,21 +97,23 @@ export class LiveChatService {
         s.onload = () => this.isScriptLoaded.set(true);
         document.body.appendChild(s);
       } else if (provider === 'CUSTOM' && customScript) {
-        // Custom third-party script embed
-        const container = document.createElement('div');
-        container.id = 'otb-thirdparty-livechat';
-        container.innerHTML = customScript;
-        const scriptTags = container.getElementsByTagName('script');
+        // Safe custom third-party embed: only allow external HTTPS script URLs (blocks inline stored XSS)
+        const marker = document.createElement('div');
+        marker.id = 'otb-thirdparty-livechat';
+        marker.style.display = 'none';
+        document.body.appendChild(marker);
+
+        const parser = new DOMParser();
+        const parsed = parser.parseFromString(customScript, 'text/html');
+        const scriptTags = parsed.getElementsByTagName('script');
         for (let i = 0; i < scriptTags.length; i++) {
-          const original = scriptTags[i];
-          const execScript = document.createElement('script');
-          if (original.src) {
-            execScript.src = original.src;
+          const src = scriptTags[i].getAttribute('src')?.trim();
+          if (src && /^https:\/\//i.test(src)) {
+            const execScript = document.createElement('script');
+            execScript.src = src;
             execScript.async = true;
-          } else {
-            execScript.textContent = original.textContent;
+            document.body.appendChild(execScript);
           }
-          document.body.appendChild(execScript);
         }
         this.isScriptLoaded.set(true);
       }

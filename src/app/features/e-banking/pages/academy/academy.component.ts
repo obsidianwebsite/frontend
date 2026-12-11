@@ -107,14 +107,22 @@ import { AcademyCourse } from '../../../../core/models/bank.models';
               <button (click)="activeCourse.set(null)" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
             </div>
 
-            <!-- Simulated Video Frame -->
+            <!-- Interactive Lesson Frame -->
             <div class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-video flex items-center justify-center text-white border border-slate-800 shadow-inner">
               <img [src]="activeCourse()?.thumbnail_url" class="absolute inset-0 w-full h-full object-cover opacity-40">
-              <div class="relative z-10 text-center space-y-2">
-                <div class="w-16 h-16 rounded-full bg-[#0BB4D2] text-slate-950 flex items-center justify-center mx-auto text-2xl shadow-xl pl-1 hover:scale-110 transition cursor-pointer">
-                  ▶
+              <div class="relative z-10 text-center space-y-2 px-6">
+                <button type="button" (click)="isLessonPlaying.set(!isLessonPlaying())"
+                        class="w-16 h-16 rounded-full bg-[#0BB4D2] text-slate-950 flex items-center justify-center mx-auto text-2xl shadow-xl hover:scale-110 transition cursor-pointer">
+                  {{ isLessonPlaying() ? '❚❚' : '▶' }}
+                </button>
+                <div class="text-xs font-bold text-slate-200">
+                  {{ isLessonPlaying() ? 'Playing Interactive Module 1 / ' + activeCourse()?.modules_count : 'Click Play to Start Module 1 / ' + activeCourse()?.modules_count }}
                 </div>
-                <div class="text-xs font-bold text-slate-200">Interactive Curriculum Module 1 / {{ activeCourse()?.modules_count }}</div>
+                @if (isLessonPlaying()) {
+                  <p class="text-[11px] text-teal-200 max-w-md mx-auto bg-slate-950/75 px-3 py-1.5 rounded-lg">
+                    {{ activeCourse()?.description }}
+                  </p>
+                }
               </div>
             </div>
 
@@ -159,9 +167,10 @@ export class AcademyComponent implements OnInit {
 
   courses = signal<AcademyCourse[]>([]);
   activeCourse = signal<AcademyCourse | null>(null);
+  isLessonPlaying = signal<boolean>(false);
   selectedCategory = signal<string>('All Tracks');
 
-  categories = ['All Tracks', 'Wealth Management', 'Trading & Markets', 'Grants & Capital', 'Treasury & Forex'];
+  categories = ['All Tracks', 'Wealth Management', 'Trading & Markets', 'Grants & Capital', 'Fixed Income'];
 
   ngOnInit() {
     this.loadCourses();
@@ -186,6 +195,7 @@ export class AcademyComponent implements OnInit {
   }
 
   openCourseModal(c: AcademyCourse) {
+    this.isLessonPlaying.set(false);
     this.activeCourse.set(c);
   }
 }

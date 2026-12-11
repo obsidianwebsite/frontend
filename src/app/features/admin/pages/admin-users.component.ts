@@ -296,7 +296,7 @@ import { ModalService } from '../../../core/services/modal.service';
             <div class="flex-1">
               <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Target Customer</span>
               @if (isGlobalHistoryMode()) {
-                <select (change)="onSelectCustomer($event)"
+                <select (change)="onSelectHistoryCustomer($event)"
                         class="mt-1 w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
                   <option value="">-- Choose Customer Account --</option>
                   @for (usr of allUsers(); track usr.id) {
@@ -1126,7 +1126,7 @@ import { ModalService } from '../../../core/services/modal.service';
                   <label class="block text-slate-700 font-bold mb-1">Call-to-Action URL:</label>
                   <input [(ngModel)]="emailForm.callToActionUrl"
                          type="text"
-                         placeholder="http://localhost:4200/e-banking/overview"
+                         placeholder="https://portal.otbplcfin.com/e-banking/overview"
                          class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 font-medium focus:ring-2 focus:ring-[#003432] outline-none">
                 </div>
               </div>
@@ -1146,7 +1146,7 @@ import { ModalService } from '../../../core/services/modal.service';
               <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden text-xs">
                 <!-- Mock Header -->
                 <div class="bg-[#003432] p-4 text-center border-b-2 border-[#0BB4D2]">
-                  <div class="inline-block bg-[#0BB4D2] text-[#003432] font-black text-[10px] px-2 py-0.5 rounded mb-1">VA</div>
+                  <div class="inline-block bg-[#0BB4D2] text-[#003432] font-black text-[10px] px-2 py-0.5 rounded mb-1">OTB</div>
                   <h4 class="text-white font-extrabold text-sm m-0">Obsidian Trust Bancorp Plc</h4>
                   <div class="text-[#5eead4] text-[9px] uppercase tracking-wider mt-0.5">Commercial Banking &amp; Institutional Treasury</div>
                 </div>
@@ -1254,7 +1254,7 @@ export class AdminUsersComponent implements OnInit {
     senderOfficerName: 'Executive Compliance Directorate',
     bodyText: '',
     callToActionLabel: 'Access Client Portal →',
-    callToActionUrl: 'http://localhost:4200/e-banking/overview'
+    callToActionUrl: (typeof window !== 'undefined' ? window.location.origin : '') + '/e-banking/overview'
   };
 
   balanceType: 'MAIN' | 'SAVINGS' | 'BONUS' | 'EARNINGS' = 'MAIN';
@@ -1540,7 +1540,20 @@ export class AdminUsersComponent implements OnInit {
     }
   }
 
+  onSelectHistoryCustomer(event: any) {
+    const userId = event.target.value;
+    if (!userId) return;
+    const found = this.allUsers().find(u => u.id === userId);
+    if (found) {
+      this.selectedUser.set(found);
+      if (this.historyTab() === 'VIEW') {
+        this.loadUserTransactions();
+      }
+    }
+  }
+
   applyPreset(type: 'KYC' | 'WIRE' | 'TAX' | 'SECURITY' | 'BLANK') {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
     switch (type) {
       case 'KYC':
         this.emailForm.badgeText = 'KYC COMPLIANCE';
@@ -1548,7 +1561,7 @@ export class AdminUsersComponent implements OnInit {
         this.emailForm.headline = 'Enhanced Due Diligence & Proof of Identity Required';
         this.emailForm.bodyText = `In accordance with Prudential Regulation Authority (PRA) standards and international commercial banking compliance mandates, your Obsidian Trust Bancorp institutional checking account requires periodic identity verification.\n\nPlease log into your client portal and ensure your regulatory documentation, proof of address, and signatory disclosures are current.\n\nFailure to complete this verification within 7 banking business days may result in temporary transaction holds on outward international wire disbursements.`;
         this.emailForm.callToActionLabel = 'Verify Documents in Client Portal →';
-        this.emailForm.callToActionUrl = 'http://localhost:4200/e-banking/overview';
+        this.emailForm.callToActionUrl = `${origin}/e-banking/overview`;
         break;
       case 'WIRE':
         this.emailForm.badgeText = 'WIRE CLEARANCE';
@@ -1556,7 +1569,7 @@ export class AdminUsersComponent implements OnInit {
         this.emailForm.headline = 'Inward Wire Transfer Cleared & Available on Ledger';
         this.emailForm.bodyText = `We are pleased to inform you that your inward correspondent wire transfer has completed institutional anti-money laundering (AML) screening and has been fully credited to your available balance.\n\nAll funds are immediately accessible for outward disbursements, debit card utilization, or transfer to your high-yield compounding vault.\n\nYou may view and export the authenticated transaction receipt and official bank statement directly from your client workspace.`;
         this.emailForm.callToActionLabel = 'View Official Statement →';
-        this.emailForm.callToActionUrl = 'http://localhost:4200/e-banking/statement';
+        this.emailForm.callToActionUrl = `${origin}/e-banking/statement`;
         break;
       case 'TAX':
         this.emailForm.badgeText = 'TAX CLEARANCE';
@@ -1564,7 +1577,7 @@ export class AdminUsersComponent implements OnInit {
         this.emailForm.headline = 'Official Certificate of International Tax Clearance';
         this.emailForm.bodyText = `The Obsidian Trust Bancorp Institutional Tax Clearance Desk has completed verification of your cross-border withholding tax certificates and IRS adjustment dockets.\n\nYour capital has been classified as fully compliant under FATCA & CRS reporting protocols, with no statutory withholding liabilities remaining.\n\nYour certified Tax Compliance Certificate is archived in your portal.`;
         this.emailForm.callToActionLabel = 'Inspect Tax Refund Desk →';
-        this.emailForm.callToActionUrl = 'http://localhost:4200/e-banking/tax-refund';
+        this.emailForm.callToActionUrl = `${origin}/e-banking/tax-refund`;
         break;
       case 'SECURITY':
         this.emailForm.badgeText = 'SECURITY NOTICE';
@@ -1572,7 +1585,7 @@ export class AdminUsersComponent implements OnInit {
         this.emailForm.headline = 'Institutional Security Advisory & Authentication Check';
         this.emailForm.bodyText = `Our 24/7 automated risk intelligence monitors continuous security health across all private wealth accounts.\n\nAs part of our commitment to safeguarding your treasury assets, we recommend reviewing your authorized devices, confirming your transaction PIN, and rotating passwords periodically.\n\nObsidian Trust Bancorp officers will never ask for your private PIN over telephone or unverified email.`;
         this.emailForm.callToActionLabel = 'Inspect Security Settings →';
-        this.emailForm.callToActionUrl = 'http://localhost:4200/e-banking/settings';
+        this.emailForm.callToActionUrl = `${origin}/e-banking/settings`;
         break;
       case 'BLANK':
         this.emailForm.badgeText = 'OFFICIAL NOTICE';
@@ -1580,7 +1593,7 @@ export class AdminUsersComponent implements OnInit {
         this.emailForm.headline = '';
         this.emailForm.bodyText = '';
         this.emailForm.callToActionLabel = 'Access Client Portal →';
-        this.emailForm.callToActionUrl = 'http://localhost:4200/e-banking/overview';
+        this.emailForm.callToActionUrl = `${origin}/e-banking/overview`;
         break;
     }
   }
@@ -1807,8 +1820,14 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 
-  deleteTx(txId: string): void {
-    if (!confirm('Are you sure you want to delete this historical transaction?')) return;
+  async deleteTx(txId: string): Promise<void> {
+    const confirmed = await this.modalService.confirm({
+      title: 'Delete Historical Transaction?',
+      message: 'This will remove the transaction record and reverse its ledger impact on the customer balance.',
+      confirmText: 'Delete & Reverse',
+      type: 'danger'
+    });
+    if (!confirmed) return;
     this.adminService.deleteTransaction(txId, true).subscribe({
       next: () => {
         this.userTransactions.update(list => list.filter(t => t.id !== txId));

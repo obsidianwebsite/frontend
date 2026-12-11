@@ -30,7 +30,7 @@ import { Beneficiary } from '../../../../core/models/bank.models';
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="relative flex-1 max-w-md">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input type="text" [(ngModel)]="searchQuery" placeholder="Search by recipient name, bank, or account number..."
+          <input type="text" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="Search by recipient name, bank, or account number..."
                  class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-xs text-slate-800 bg-white focus:ring-2 focus:ring-[#003432] focus:border-transparent outline-none">
         </div>
         <div class="text-xs font-bold text-slate-500">
@@ -209,12 +209,12 @@ export class BeneficiariesComponent implements OnInit {
   private modalService = inject(ModalService);
 
   beneficiaries = signal<Beneficiary[]>([]);
-  searchQuery = '';
+  searchQuery = signal<string>('');
   showAddModal = signal<boolean>(false);
 
   filteredBeneficiaries = computed(() => {
     const list = this.beneficiaries();
-    const q = this.searchQuery.trim().toLowerCase();
+    const q = this.searchQuery().trim().toLowerCase();
     if (!q) return list;
     return list.filter(b => 
       b.name.toLowerCase().includes(q) ||

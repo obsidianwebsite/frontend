@@ -509,8 +509,9 @@ export class SupportComponent implements OnInit {
         this.sendingReply.set(false);
         if (res.data) {
           this.currentMessages.update(msgs => [...msgs, res.data]);
-          ticket.status = 'OPEN';
-          ticket.latest_message = content;
+          const updated = { ...ticket, status: 'OPEN' as const, latest_message: content };
+          this.selectedTicket.set(updated);
+          this.tickets.update(list => list.map(t => t.id === ticket.id ? { ...t, status: 'OPEN', latest_message: content } : t));
         }
       },
       error: (err) => {
@@ -537,7 +538,9 @@ export class SupportComponent implements OnInit {
       if (confirmed) {
         this.supportService.closeTicket(ticket.id).subscribe({
           next: () => {
-            ticket.status = 'RESOLVED';
+            const updated = { ...ticket, status: 'RESOLVED' as const };
+            this.selectedTicket.set(updated);
+            this.tickets.update(list => list.map(t => t.id === ticket.id ? { ...t, status: 'RESOLVED' } : t));
             this.modalService.alert({
               title: 'Case Resolved',
               message: 'Your ticket has been marked as resolved.',

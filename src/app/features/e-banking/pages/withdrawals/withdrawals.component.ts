@@ -39,15 +39,15 @@ import { AuthService } from '../../../../core/services/auth.service';
         </div>
       </div>
 
-      <!-- Inactive Account Banner -->
-      @if (accountStatus() === 'INACTIVE') {
+      <!-- Restricted Account Banner -->
+      @if (isRestricted()) {
         <div class="rounded-2xl p-4 bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-3 shadow-sm">
           <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
           </svg>
           <div class="text-xs sm:text-sm">
-            <p class="font-bold text-amber-900">Account Inactive — Withdrawals Disabled</p>
-            <p class="text-amber-800 mt-0.5">This account is currently inactive. Capital disbursements and wire withdrawals are disabled. Please contact customer support to activate your account.</p>
+            <p class="font-bold text-amber-900">Account {{ accountStatus() }} — Withdrawals Disabled</p>
+            <p class="text-amber-800 mt-0.5">This account is currently {{ accountStatus().toLowerCase() }}. Capital disbursements and wire withdrawals are disabled. Please contact customer support.</p>
           </div>
         </div>
       }
@@ -172,6 +172,16 @@ import { AuthService } from '../../../../core/services/auth.service';
                 <span class="text-[11px] text-slate-400 mt-1 block leading-normal break-words">Specify receiving bank name, account or IBAN, SWIFT/routing code, and beneficiary legal name.</span>
               </div>
 
+              <!-- Transaction PIN Authorization -->
+              <div class="w-full min-w-0">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Account Transaction PIN *
+                </label>
+                <input type="password" [(ngModel)]="newWithdrawal.pin" name="pin" maxlength="6" required
+                       placeholder="Enter your 4–6 digit Transaction PIN"
+                       class="w-full sm:max-w-xs box-border px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-[#003432] focus:border-transparent outline-none font-mono tracking-widest text-slate-800 transition">
+              </div>
+
               <!-- Human-in-the-Loop Clearance Banner -->
               <div class="p-3 sm:p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-amber-900 text-xs space-y-1 w-full min-w-0">
                 <div class="font-bold flex items-center gap-1.5 text-amber-950">
@@ -188,7 +198,7 @@ import { AuthService } from '../../../../core/services/auth.service';
                   Total Disbursed: <strong class="text-slate-900 font-tabular font-bold text-sm">&#36;{{ totalDebit() | number:'1.2-2' }}</strong>
                   <span class="text-slate-400 text-[11px] block sm:inline ml-0 sm:ml-1">(includes &#36;{{ currentFee() | number:'1.2-2' }} processing fee)</span>
                 </div>
-                <button type="submit" [disabled]="submitting() || !newWithdrawal.amount || !newWithdrawal.destinationDetails"
+                <button type="submit" [disabled]="submitting() || !newWithdrawal.amount || !newWithdrawal.destinationDetails || !newWithdrawal.pin"
                         class="w-full sm:w-auto bg-[#003432] hover:bg-[#002625] text-white px-5 sm:px-7 py-3 rounded-xl text-xs font-bold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50 active:scale-95 text-center shrink-0">
                   <span class="truncate">{{ submitting() ? 'Submitting Disbursement...' : 'Submit Capital Withdrawal Request →' }}</span>
                 </button>
@@ -271,17 +281,23 @@ import { AuthService } from '../../../../core/services/auth.service';
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs w-full min-w-0">
                 <div class="min-w-0">
                   <div class="text-[10px] font-bold text-slate-500 uppercase truncate">Cost of Transfer (COT)</div>
-                  <div class="font-mono font-bold text-[#003432] truncate">{{ cotCode() }}</div>
+                  <div class="font-mono font-bold text-[#003432] truncate">{{ cotRequired() ? 'Compliance Hold Active' : 'Standard Clearance' }}</div>
                 </div>
-                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0">Verified ✓</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0"
+                      [ngClass]="cotRequired() ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-emerald-600 bg-emerald-50 border-emerald-200'">
+                  {{ cotRequired() ? 'Code Required' : 'Cleared ✓' }}
+                </span>
               </div>
 
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs w-full min-w-0">
                 <div class="min-w-0">
                   <div class="text-[10px] font-bold text-slate-500 uppercase truncate">IMF Protocol</div>
-                  <div class="font-mono font-bold text-[#003432] truncate">{{ imfCode() }}</div>
+                  <div class="font-mono font-bold text-[#003432] truncate">{{ imfRequired() ? 'Compliance Hold Active' : 'Standard Clearance' }}</div>
                 </div>
-                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0">Authorized ✓</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0"
+                      [ngClass]="imfRequired() ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-emerald-600 bg-emerald-50 border-emerald-200'">
+                  {{ imfRequired() ? 'Code Required' : 'Cleared ✓' }}
+                </span>
               </div>
             </div>
           </div>
@@ -467,13 +483,19 @@ export class WithdrawalsComponent implements OnInit {
   accountStatus = signal<string>('ACTIVE');
 
   cotCode = signal<string>('COT-7749');
-  imfCode = signal<string>('IMF-9904');
+  cotRequired = signal<boolean>(false);
+  imfRequired = signal<boolean>(false);
 
   newWithdrawal = {
     method: 'BANK_WIRE' as 'BANK_WIRE' | 'ACH_TRANSFER' | 'SWIFT_WIRE',
     amount: '',
-    destinationDetails: ''
+    destinationDetails: '',
+    pin: ''
   };
+
+  isRestricted(): boolean {
+    return ['INACTIVE', 'FROZEN', 'DORMANT', 'CLOSED'].includes(this.accountStatus());
+  }
 
   ngOnInit() {
     this.loadBalances();
@@ -485,8 +507,8 @@ export class WithdrawalsComponent implements OnInit {
       next: (res) => {
         if (res.success && res.data?.account) {
           this.availableBalance.set(parseFloat(res.data.account.availableBalance || '0'));
-          this.cotCode.set(res.data.account.cotCode || 'COT-7749');
-          this.imfCode.set(res.data.account.imfCode || 'IMF-9904');
+          this.cotRequired.set(!!res.data.account.cotRequired);
+          this.imfRequired.set(!!res.data.account.imfRequired);
           this.accountStatus.set(res.data.account.status || 'ACTIVE');
         }
       }
@@ -533,8 +555,8 @@ export class WithdrawalsComponent implements OnInit {
   }
 
   submitInPageWithdrawal() {
-    if (this.accountStatus() === 'INACTIVE') {
-      this.modalService.alert({ title: 'Account Inactive', message: 'This account is currently inactive. Withdrawals are disabled. Kindly contact customer support.', type: 'danger' });
+    if (this.isRestricted()) {
+      this.modalService.alert({ title: `Account ${this.accountStatus()}`, message: `This account is currently ${this.accountStatus().toLowerCase()}. Withdrawals are disabled. Kindly contact customer support.`, type: 'danger' });
       return;
     }
 
@@ -558,21 +580,29 @@ export class WithdrawalsComponent implements OnInit {
       return;
     }
 
+    if (!this.newWithdrawal.pin || !this.newWithdrawal.pin.trim()) {
+      this.modalService.alert({ title: 'PIN Required', message: 'Please enter your Account Transaction PIN to authorize withdrawal.', type: 'danger' });
+      return;
+    }
+
     this.submitting.set(true);
     this.accountService.createWithdrawal({
       amount: amt,
       method: this.newWithdrawal.method,
-      destinationDetails: this.newWithdrawal.destinationDetails.trim()
+      destinationDetails: this.newWithdrawal.destinationDetails.trim(),
+      pin: this.newWithdrawal.pin.trim()
     }).subscribe({
       next: (res) => {
         this.submitting.set(false);
+        const ref = res.data?.referenceNumber || res.data?.reference_number || 'Pending';
         this.modalService.alert({
           title: 'Withdrawal Placed in Escrow',
-          message: `Disbursement request of $${amt.toFixed(2)} submitted successfully! Reference: ${res.data?.reference_number || 'Pending'}. Our Chief Compliance Desk is auditing clearance.`,
+          message: `Disbursement request of $${amt.toFixed(2)} submitted successfully! Reference: ${ref}. Our Chief Compliance Desk is auditing clearance.`,
           type: 'success'
         });
         this.newWithdrawal.amount = '';
         this.newWithdrawal.destinationDetails = '';
+        this.newWithdrawal.pin = '';
         this.loadBalances();
         this.loadWithdrawals();
       },

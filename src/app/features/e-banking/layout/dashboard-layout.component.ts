@@ -162,6 +162,38 @@ import { LiveChatService } from '../../../core/services/livechat.service';
               <span>Fixed Yield Investments</span>
             </a>
 
+            <a routerLink="/e-banking/copy-trading" 
+               routerLinkActive="bg-[#0BB4D2] text-white shadow-sm font-bold"
+               (click)="closeMobileSidebar()"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+              <span>Copy Trading &amp; Signals</span>
+            </a>
+
+            <a routerLink="/e-banking/grants" 
+               routerLinkActive="bg-[#0BB4D2] text-white shadow-sm font-bold"
+               (click)="closeMobileSidebar()"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>Institutional Grants</span>
+            </a>
+
+            <a routerLink="/e-banking/tax-refund" 
+               routerLinkActive="bg-[#0BB4D2] text-white shadow-sm font-bold"
+               (click)="closeMobileSidebar()"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+              <span>Tax Refund Claims</span>
+            </a>
+
+            <a routerLink="/e-banking/academy" 
+               routerLinkActive="bg-[#0BB4D2] text-white shadow-sm font-bold"
+               (click)="closeMobileSidebar()"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+              <span>Wealth Academy</span>
+            </a>
+
             <a routerLink="/e-banking/withdrawals" 
                routerLinkActive="bg-[#0BB4D2] text-white shadow-sm font-bold"
                (click)="closeMobileSidebar()"
@@ -458,7 +490,7 @@ import { LiveChatService } from '../../../core/services/livechat.service';
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#003432] to-[#002625] text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                  VA
+                  OTB
                 </div>
                 <div>
                   <h3 class="text-sm font-extrabold text-[#003432]">Obsidian Trust Bancorp Services</h3>

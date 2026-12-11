@@ -122,6 +122,9 @@ export class SystemSettingsService {
   private applyBrandingToDom(): void {
     try {
       const s = this.settings();
+      if (s.site_name) {
+        document.title = s.site_name;
+      }
       if (s.site_favicon_url) {
         let link: HTMLLinkElement | null = document.querySelector("link[rel*='icon']");
         if (!link) {

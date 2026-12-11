@@ -202,8 +202,8 @@ import { RouterLink } from '@angular/router';
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             
             <div class="rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
-              <img src="https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=1000&q=80" 
-                   alt="Modern cafe contactless payment with Obsidian Trust Bancorp Visa debit card" 
+              <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1000&q=80" 
+                   alt="Modern contactless payment with Obsidian Trust Bancorp Visa debit card" 
                    class="w-full h-[440px] object-cover">
             </div>
 

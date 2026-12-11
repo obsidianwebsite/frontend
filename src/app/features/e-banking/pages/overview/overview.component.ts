@@ -4,7 +4,9 @@ import { RouterLink } from '@angular/router';
 import { AccountService } from '../../../../core/services/account.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { TourService } from '../../../../core/services/tour.service';
-import { DashboardSummary, Transaction } from '../../../../core/models/bank.models';
+import { SystemSettingsService } from '../../../../core/services/system-settings.service';
+import { CardService } from '../../../../core/services/domain.services';
+import { DashboardSummary, Transaction, Wallet, Card } from '../../../../core/models/bank.models';
 
 @Component({
   selector: 'app-overview',
@@ -42,15 +44,15 @@ import { DashboardSummary, Transaction } from '../../../../core/models/bank.mode
         </div>
       </div>
 
-      <!-- Inactive Account Banner -->
-      @if (currentAccount()?.status === 'INACTIVE') {
+      <!-- Restricted Account Banner -->
+      @if (isRestrictedAccount()) {
         <div class="rounded-2xl p-4 bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-3 shadow-sm">
           <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
           </svg>
           <div class="text-xs sm:text-sm">
-            <p class="font-bold text-amber-900">Account Inactive (Read-Only Mode)</p>
-            <p class="text-amber-800 mt-0.5">Your account is currently inactive. You can view your statements and ledger history, but deposits, wire transfers, and withdrawals are restricted. Please contact customer support to reactivate transactional access.</p>
+            <p class="font-bold text-amber-900">Account {{ currentAccount()?.status }} (Read-Only Mode)</p>
+            <p class="text-amber-800 mt-0.5">Your account is currently {{ currentAccount()?.status?.toLowerCase() }}. You can view your statements and ledger history, but deposits, wire transfers, and withdrawals are restricted. Please contact customer support to reactivate transactional access.</p>
           </div>
         </div>
       }
@@ -98,7 +100,7 @@ import { DashboardSummary, Transaction } from '../../../../core/models/bank.mode
             <div class="text-xs text-slate-300 flex items-center gap-4 pt-1">
               <span>Ledger: <strong class="text-white">{{ hideBalance() ? '••••' : (currencySymbol() + (currentAccount()?.ledgerBalance || accountBalance() | number:'1.2-2')) }}</strong></span>
               <span>&bull;</span>
-              <span>Status: <strong [ngClass]="currentAccount()?.status === 'INACTIVE' ? 'text-amber-400' : 'text-emerald-400'" class="font-bold uppercase">{{ currentAccount()?.status || 'Active' }}</strong></span>
+              <span>Status: <strong [ngClass]="isRestrictedAccount() ? 'text-amber-400' : 'text-emerald-400'" class="font-bold uppercase">{{ currentAccount()?.status || 'Active' }}</strong></span>
             </div>
           </div>
 
@@ -158,7 +160,7 @@ import { DashboardSummary, Transaction } from '../../../../core/models/bank.mode
           </div>
           <div>
             <div class="text-2xl font-black font-nunito text-[#003432]">
-              {{ hideBalance() ? '••••••••' : (currencySymbol() + (currentAccount()?.savingsBalance || '45200.00' | number:'1.2-2')) }}
+              {{ hideBalance() ? '••••••••' : (currencySymbol() + (currentAccount()?.savingsBalance ?? '0.00' | number:'1.2-2')) }}
             </div>
             <p class="text-xs text-slate-400 mt-0.5">Annual interest: 4.50% APY</p>
           </div>
@@ -178,7 +180,7 @@ import { DashboardSummary, Transaction } from '../../../../core/models/bank.mode
           </div>
           <div>
             <div class="text-2xl font-black font-nunito text-[#003432]">
-              {{ hideBalance() ? '••••••••' : ('$' + (summary()?.metrics?.totalInflow || '18450.00' | number:'1.2-2')) }}
+              {{ hideBalance() ? '••••••••' : (currencySymbol() + (summary()?.metrics?.totalInflow ?? '0.00' | number:'1.2-2')) }}
             </div>
             <p class="text-xs text-slate-400 mt-0.5">Total received this cycle</p>
           </div>
@@ -257,7 +259,7 @@ import { DashboardSummary, Transaction } from '../../../../core/models/bank.mode
                       </td>
                       <td class="py-3.5 px-5 text-right font-bold text-sm whitespace-nowrap"
                           [ngClass]="t.type === 'CREDIT' ? 'text-emerald-600' : 'text-slate-900'">
-                        {{ t.type === 'CREDIT' ? '+' : '-' }}<span>$</span>{{ t.amount | number:'1.2-2' }}
+                        {{ t.type === 'CREDIT' ? '+' : '-' }}{{ currencySymbol() }}{{ t.amount | number:'1.2-2' }}
                       </td>
                       <td class="py-3.5 px-5 text-center whitespace-nowrap">
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
@@ -289,24 +291,32 @@ import { DashboardSummary, Transaction } from '../../../../core/models/bank.mode
             </div>
 
             <!-- Card Visual -->
-            <div class="w-full rounded-2xl p-5 bg-gradient-to-tr from-[#003432] to-[#0BB4D2] text-white shadow-md relative overflow-hidden flex flex-col justify-between h-44">
-              <div class="flex justify-between items-start">
-                <span class="text-xs font-black uppercase tracking-wider">Obsidian Trust Bancorp Debit</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/20 text-white">VISA</span>
+            @if (primaryCard(); as card) {
+              <div class="w-full rounded-2xl p-5 bg-gradient-to-tr from-[#003432] to-[#0BB4D2] text-white shadow-md relative overflow-hidden flex flex-col justify-between h-44">
+                <div class="flex justify-between items-start">
+                  <span class="text-xs font-black uppercase tracking-wider">Obsidian Trust {{ card.card_type || 'Debit' }}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/20 text-white">{{ card.brand || 'VISA' }}</span>
+                </div>
+                <div class="font-mono text-base tracking-widest text-slate-100">
+                  {{ card.card_number_masked }}
+                </div>
+                <div class="flex justify-between items-center text-xs text-slate-200">
+                  <span class="uppercase font-semibold">{{ card.card_holder_name || currentUser()?.fullName || 'Client' }}</span>
+                  <span>{{ card.expiry_date || '--/--' }}</span>
+                </div>
               </div>
-              <div class="font-mono text-base tracking-widest text-slate-100">
-                &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4242
-              </div>
-              <div class="flex justify-between items-center text-xs text-slate-200">
-                <span class="uppercase font-semibold">{{ currentUser()?.fullName || 'Client' }}</span>
-                <span>12/28</span>
-              </div>
-            </div>
 
-            <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
-              <span>Contactless Enabled</span>
-              <span class="text-emerald-600 font-bold">Active</span>
-            </div>
+              <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                <span>Contactless Enabled</span>
+                <span [ngClass]="card.status === 'ACTIVE' ? 'text-emerald-600' : 'text-amber-600'" class="font-bold">{{ card.status }}</span>
+              </div>
+            } @else {
+              <div class="w-full rounded-2xl p-5 bg-slate-50 border border-dashed border-slate-300 text-center space-y-2 py-8">
+                <p class="text-xs font-bold text-slate-700">No Active Card Issued</p>
+                <p class="text-[11px] text-slate-500">Issue a virtual or physical Visa/Mastercard instantly.</p>
+                <a routerLink="/e-banking/cards" class="inline-block mt-1 px-3.5 py-1.5 rounded-lg bg-[#003432] text-white text-xs font-bold hover:bg-[#002625] transition">Issue Card &rarr;</a>
+              </div>
+            }
           </div>
 
           <!-- Multi-Currency Wallets Summary -->
@@ -317,18 +327,19 @@ import { DashboardSummary, Transaction } from '../../../../core/models/bank.mode
             </div>
             
             <div class="space-y-2">
-              <div class="flex justify-between items-center">
-                <span class="text-slate-600 flex items-center gap-2"><span>🇺🇸</span> USD Vault</span>
-                <strong class="text-slate-900">&#36;{{ accountBalance() | number:'1.2-2' }}</strong>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-slate-600 flex items-center gap-2"><span>🇪🇺</span> EUR Ledger</span>
-                <strong class="text-slate-900">&euro;0.00</strong>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-slate-600 flex items-center gap-2"><span>🇬🇧</span> GBP Sterling</span>
-                <strong class="text-slate-900">&pound;0.00</strong>
-              </div>
+              @if (wallets().length > 0) {
+                @for (w of wallets().slice(0, 4); track w.id) {
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-600 flex items-center gap-2"><span>{{ getWalletFlag(w.currency) }}</span> {{ w.currency }} Wallet</span>
+                    <strong class="text-slate-900">{{ hideBalance() ? '••••' : (getSymbol(w.currency) + (w.balance | number:'1.2-2')) }}</strong>
+                  </div>
+                }
+              } @else {
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-600 flex items-center gap-2"><span>{{ getWalletFlag(currentAccount()?.currency || 'USD') }}</span> {{ currentAccount()?.currency || 'USD' }} Vault</span>
+                  <strong class="text-slate-900">{{ hideBalance() ? '••••' : (currencySymbol() + (accountBalance() | number:'1.2-2')) }}</strong>
+                </div>
+              }
             </div>
           </div>
 
@@ -339,7 +350,7 @@ import { DashboardSummary, Transaction } from '../../../../core/models/bank.mode
               Our Nottingham and London customer desks are available 24/7 to assist with wire clearances, transfers, or card inquiries.
             </p>
             <div class="pt-2 text-[#003432] font-semibold">
-              Phone: <strong class="text-[#0BB4D2]">+1 (347) 735 9424</strong>
+              Phone: <strong class="text-[#0BB4D2]">{{ systemSettings.phoneNumber() }}</strong>
             </div>
           </div>
 
@@ -408,13 +419,27 @@ import { DashboardSummary, Transaction } from '../../../../core/models/bank.mode
 })
 export class OverviewComponent implements OnInit {
   private accountService = inject(AccountService);
+  private cardService = inject(CardService);
   authService = inject(AuthService);
   tourService = inject(TourService);
+  systemSettings = inject(SystemSettingsService);
   
   summary = signal<DashboardSummary | null>(this.accountService.getCachedSummary());
+  wallets = signal<Wallet[]>([]);
+  cards = signal<Card[]>([]);
+
+  primaryCard = computed(() => {
+    const list = this.cards();
+    return list.find(c => c.status === 'ACTIVE') || list[0] || null;
+  });
 
   currentAccount = computed(() => {
     return this.summary()?.account || this.authService.currentAccount();
+  });
+
+  isRestrictedAccount = computed(() => {
+    const status = this.currentAccount()?.status;
+    return !!status && status !== 'ACTIVE';
   });
 
   currentUser = computed(() => {
@@ -442,13 +467,21 @@ export class OverviewComponent implements OnInit {
     return s.recentTransactions.filter(t => t.type === filter);
   });
 
-  currencySymbol = computed(() => {
-    const c = this.currentAccount()?.currency;
+  currencySymbol = computed(() => this.getSymbol(this.currentAccount()?.currency));
+
+  getSymbol(c?: string): string {
     if (c === 'GBP') return '£';
     if (c === 'EUR') return '€';
     if (c === 'NGN') return '₦';
     return '$';
-  });
+  }
+
+  getWalletFlag(c: string): string {
+    if (c === 'EUR') return '🇪🇺';
+    if (c === 'GBP') return '🇬🇧';
+    if (c === 'NGN') return '🇳🇬';
+    return '🇺🇸';
+  }
 
   ngOnInit(): void {
     this.loadData();
@@ -464,6 +497,22 @@ export class OverviewComponent implements OnInit {
           }
         }
       }
+    });
+    this.accountService.listWallets().subscribe({
+      next: (res) => {
+        if (res.data?.wallets) {
+          this.wallets.set(res.data.wallets);
+        }
+      },
+      error: () => {}
+    });
+    this.cardService.listCards().subscribe({
+      next: (res) => {
+        if (res.data) {
+          this.cards.set(res.data);
+        }
+      },
+      error: () => {}
     });
   }
 

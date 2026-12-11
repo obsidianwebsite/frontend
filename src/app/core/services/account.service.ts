@@ -67,9 +67,15 @@ export class AccountService {
     return this.http.get('/api/v1/accounts/statement', { params: httpParams });
   }
 
-  // Official PDF Statement Export
-  downloadStatementPdf(): Observable<Blob> {
-    return this.http.get('/api/v1/accounts/statement/pdf', { responseType: 'blob' });
+  // Official PDF Statement Export (passes active filters so PDF reconciles with view)
+  downloadStatementPdf(filters?: { from?: string; to?: string; type?: string; channel?: string; search?: string }): Observable<Blob> {
+    let params = new HttpParams();
+    if (filters?.from) params = params.set('from', filters.from);
+    if (filters?.to) params = params.set('to', filters.to);
+    if (filters?.type && filters.type !== 'ALL') params = params.set('type', filters.type);
+    if (filters?.channel && filters.channel !== 'ALL') params = params.set('channel', filters.channel);
+    if (filters?.search) params = params.set('search', filters.search);
+    return this.http.get('/api/v1/accounts/statement/pdf', { params, responseType: 'blob' });
   }
 
   // Deposit Simulator (Customer -> Admin Queue)
@@ -93,6 +99,10 @@ export class AccountService {
     amount: number | string;
     method: 'BANK_WIRE' | 'ACH_TRANSFER' | 'SWIFT_WIRE';
     destinationDetails: string;
+    pin: string;
+    cotCode?: string;
+    taxCode?: string;
+    imfCode?: string;
   }): Observable<any> {
     return this.http.post('/api/v1/withdrawals', payload);
   }

@@ -74,15 +74,16 @@ import { SystemSettingsService } from '../../../../core/services/system-settings
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 {{ user()?.status || 'ACTIVE' }}
               </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-[#0BB4D2]/20 text-[#0BB4D2] border border-[#0BB4D2]/30">
-                Verified Client
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border"
+                    [ngClass]="account()?.kycStatus === 'VERIFIED' ? 'bg-[#0BB4D2]/20 text-[#0BB4D2] border-[#0BB4D2]/30' : 'bg-amber-500/20 text-amber-300 border-amber-400/30'">
+                KYC: {{ account()?.kycStatus || 'PENDING' }}
               </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs text-slate-300 font-mono">
               <div class="bg-black/20 rounded-2xl p-3 border border-white/10">
                 <span class="text-[10px] text-slate-400 block font-sans">Primary Account Number</span>
-                <strong class="text-white text-sm">{{ account()?.accountNumber || '026009593' }}</strong>
+                <strong class="text-white text-sm">{{ account()?.accountNumber || '—' }}</strong>
               </div>
 
               <div class="bg-black/20 rounded-2xl p-3 border border-white/10">
@@ -92,7 +93,7 @@ import { SystemSettingsService } from '../../../../core/services/system-settings
 
               <div class="bg-black/20 rounded-2xl p-3 border border-white/10">
                 <span class="text-[10px] text-slate-400 block font-sans">Account Currency</span>
-                <strong class="text-[#0BB4D2] text-sm">{{ account()?.currency || 'USD' }} ($)</strong>
+                <strong class="text-[#0BB4D2] text-sm">{{ account()?.currency || 'USD' }} ({{ getCurrencySymbol(account()?.currency) }})</strong>
               </div>
             </div>
 
@@ -249,11 +250,15 @@ import { SystemSettingsService } from '../../../../core/services/system-settings
             <!-- KYC Compliance Status -->
             <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-100 space-y-2">
               <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                <span class="font-bold text-[#003432] text-xs">Identity Verification Tier: Active</span>
+                <span class="w-2.5 h-2.5 rounded-full" [ngClass]="account()?.kycStatus === 'VERIFIED' ? 'bg-emerald-500' : 'bg-amber-500'"></span>
+                <span class="font-bold text-[#003432] text-xs">KYC Verification: {{ account()?.kycStatus || 'PENDING' }}</span>
               </div>
               <p class="text-[11px] text-slate-600 leading-relaxed">
-                Your institutional KYC file is fully verified under British-Atlantic prudential financial guidelines.
+                @if (account()?.kycStatus === 'VERIFIED') {
+                  Your institutional KYC file is verified under British-Atlantic prudential financial guidelines.
+                } @else {
+                  Your identity verification file is currently {{ (account()?.kycStatus || 'PENDING').toLowerCase() }}. Contact compliance support if additional documentation is required.
+                }
               </p>
             </div>
 
@@ -286,6 +291,13 @@ export class ProfileComponent implements OnInit {
     country: 'United States',
     kycPhotoUrl: ''
   };
+
+  getCurrencySymbol(currency?: string): string {
+    if (currency === 'EUR') return '€';
+    if (currency === 'GBP') return '£';
+    if (currency === 'NGN') return '₦';
+    return '$';
+  }
 
   ngOnInit(): void {
     this.authService.loadProfile().subscribe({

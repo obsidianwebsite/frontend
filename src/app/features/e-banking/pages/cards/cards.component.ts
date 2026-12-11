@@ -16,12 +16,12 @@ import { Card } from '../../../../core/models/bank.models';
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 class="text-2xl sm:text-3xl font-black text-[#003432] tracking-tight">Payment Cards &amp; Tiered Virtual Credentials</h1>
-          <p class="text-xs text-slate-500 mt-1">Manage Standard, Gold, Platinum, and Vault Black metal cards with instant freezing and limit controls.</p>
+          <p class="text-xs text-slate-500 mt-1">Manage Standard, Gold, Platinum, and Obsidian Black metal cards with instant freezing and limit controls.</p>
         </div>
         <div class="flex items-center gap-2">
           <button (click)="toggleDetails()"
                   class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 shadow-xs transition">
-            {{ showDetails() ? 'Hide Credentials 🔒' : 'Reveal Credentials 👁️' }}
+            {{ showDetails() ? 'Hide Security Info 🔒' : 'Card Security Info 👁️' }}
           </button>
           <button (click)="openIssueModal()"
                   class="bg-[#003432] hover:bg-[#002625] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-2">
@@ -55,7 +55,7 @@ import { Card } from '../../../../core/models/bank.models';
               <!-- Card Header: Brand & Contactless Symbol -->
               <div class="flex items-center justify-between mb-6 relative z-10">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-black tracking-widest text-[#0BB4D2]">OBSIDIANTRUSTBANCORP</span>
+                  <span class="text-xs font-black tracking-widest text-[#0BB4D2]">OBSIDIAN TRUST</span>
                   <span class="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase bg-white/10 text-slate-200 border border-white/20">
                     {{ c.tier || 'STANDARD' }}
                   </span>
@@ -83,7 +83,10 @@ import { Card } from '../../../../core/models/bank.models';
 
               <!-- Masked PAN Number -->
               <div class="text-xl sm:text-2xl font-mono tracking-widest text-white mb-6 font-bold drop-shadow-xs relative z-10">
-                {{ showDetails() ? revealPan(c.card_number_masked) : c.card_number_masked }}
+                {{ c.card_number_masked }}
+                @if (showDetails()) {
+                  <span class="block text-[10px] font-sans font-semibold tracking-normal text-teal-200/80 mt-1">PCI-DSS tokenized PAN — full digits protected at vault level</span>
+                }
               </div>
 
               <!-- Cardholder & Expiry Row -->
@@ -98,7 +101,7 @@ import { Card } from '../../../../core/models/bank.models';
                 </div>
                 <div class="text-right">
                   <div class="text-[9px] uppercase tracking-wider text-slate-300 font-semibold">CVV</div>
-                  <div class="font-mono font-bold text-[#0BB4D2]">{{ showDetails() ? (c.cvv || '742') : '•••' }}</div>
+                  <div class="font-mono font-bold text-[#0BB4D2]">•••</div>
                 </div>
                 <div class="font-black italic text-lg text-white">
                   {{ c.brand }}
@@ -156,7 +159,7 @@ import { Card } from '../../../../core/models/bank.models';
                     <option value="STANDARD">Standard Metallic</option>
                     <option value="GOLD">Gold Prestige</option>
                     <option value="PLATINUM">Platinum Mirror</option>
-                    <option value="OBSIDIAN_BLACK">Vault Black Metal</option>
+                    <option value="OBSIDIAN_BLACK">Obsidian Black Metal</option>
                   </select>
                 </div>
               </div>
@@ -284,7 +287,7 @@ export class CardsComponent implements OnInit {
         this.showIssueModal.set(false);
         this.modalService.alert({
           title: 'Card Provisioned',
-          message: `Your ${this.cardForm.tier} ${this.cardForm.brand} card has been issued: ${res.data.cardNumberMasked} (CVV: ${res.data.cvv}).`,
+          message: `Your ${this.cardForm.tier} ${this.cardForm.brand} card has been issued: ${res.data.cardNumberMasked}.`,
           type: 'success'
         });
         this.loadCards();

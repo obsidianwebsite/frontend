@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AccountService } from '../../../../core/services/account.service';
+import { ModalService } from '../../../../core/services/modal.service';
 import { Transaction } from '../../../../core/models/bank.models';
 
 @Component({
@@ -54,7 +55,7 @@ import { Transaction } from '../../../../core/models/bank.models';
 
       <!-- Filter Controls Card -->
       <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs print:hidden space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
           
           <div>
             <label class="block font-bold text-slate-700 uppercase mb-1">From Date</label>
@@ -75,6 +76,20 @@ import { Transaction } from '../../../../core/models/bank.models';
               <option value="ALL">All Entries (Credits &amp; Debits)</option>
               <option value="CREDIT">Credits Only (+ Inflow)</option>
               <option value="DEBIT">Debits Only (- Outflow)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 uppercase mb-1">Channel</label>
+            <select [(ngModel)]="filters.channel" (ngModelChange)="loadTransactions()" 
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs text-slate-800 bg-white focus:ring-2 focus:ring-[#003432] focus:border-transparent outline-none font-medium">
+              <option value="ALL">All Channels</option>
+              <option value="LOCAL_TRANSFER">Local Transfer</option>
+              <option value="DOMESTIC_TRANSFER">Domestic Transfer</option>
+              <option value="INTERNATIONAL_WIRE">International Wire</option>
+              <option value="DEPOSIT">Deposit</option>
+              <option value="LOAN_DISBURSEMENT">Loan Disbursement</option>
+              <option value="WALLET_EXCHANGE">FX Wallet Exchange</option>
             </select>
           </div>
 
@@ -198,6 +213,7 @@ import { Transaction } from '../../../../core/models/bank.models';
 })
 export class StatementComponent implements OnInit {
   private accountService = inject(AccountService);
+  private modalService = inject(ModalService);
 
   transactions = signal<Transaction[]>([]);
   auditContext = signal<any>(null);
@@ -206,6 +222,7 @@ export class StatementComponent implements OnInit {
     from: '',
     to: '',
     type: 'ALL',
+    channel: 'ALL',
     search: ''
   };
 
@@ -238,19 +255,23 @@ export class StatementComponent implements OnInit {
 
   downloadPdf(): void {
     this.downloadingPdf = true;
-    this.accountService.downloadStatementPdf().subscribe({
+    this.accountService.downloadStatementPdf(this.filters).subscribe({
       next: (blob) => {
         this.downloadingPdf = false;
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Obsidian Trust Bancorp_Bank_Statement_${Date.now()}.pdf`;
+        a.download = `ObsidianTrustBancorp_Bank_Statement_${Date.now()}.pdf`;
         a.click();
         window.URL.revokeObjectURL(url);
       },
       error: () => {
         this.downloadingPdf = false;
-        alert('Failed to generate statement PDF.');
+        this.modalService.alert({
+          title: 'Export Failed',
+          message: 'Failed to generate certified PDF statement. Please try again.',
+          type: 'danger'
+        });
       }
     });
   }

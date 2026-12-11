@@ -51,18 +51,18 @@ import { SystemSettingsService } from '../../../core/services/system-settings.se
                 <span class="text-[10px] text-teal-600 font-semibold">12 Articles</span>
               </h3>
               <nav class="space-y-1.5 text-xs">
-                <a href="#article-1" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">1. Corporate Entity &amp; Scope</a>
-                <a href="#article-2" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">2. Account Opening &amp; Eligibility</a>
-                <a href="#article-3" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">3. Authentication &amp; Security</a>
-                <a href="#article-4" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">4. Deposits &amp; Ledger Accounting</a>
-                <a href="#article-5" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">5. Wire Transfers &amp; Clearances</a>
-                <a href="#article-6" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">6. AML, KYC &amp; Sanctions Compliance</a>
-                <a href="#article-7" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">7. Cards &amp; Electronic Facilities</a>
-                <a href="#article-8" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">8. Fees, Levies &amp; Tariffs</a>
-                <a href="#article-9" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">9. Unauthorized Activity &amp; Liability</a>
-                <a href="#article-10" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">10. Suspension &amp; Termination</a>
-                <a href="#article-11" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">11. Governing Law &amp; Arbitration</a>
-                <a href="#article-12" class="block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">12. Notices &amp; Legal Service</a>
+                <button type="button" (click)="scrollTo('article-1')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">1. Corporate Entity &amp; Scope</button>
+                <button type="button" (click)="scrollTo('article-2')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">2. Account Opening &amp; Eligibility</button>
+                <button type="button" (click)="scrollTo('article-3')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">3. Authentication &amp; Security</button>
+                <button type="button" (click)="scrollTo('article-4')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">4. Deposits &amp; Ledger Accounting</button>
+                <button type="button" (click)="scrollTo('article-5')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">5. Wire Transfers &amp; Clearances</button>
+                <button type="button" (click)="scrollTo('article-6')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">6. AML, KYC &amp; Sanctions Compliance</button>
+                <button type="button" (click)="scrollTo('article-7')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">7. Cards &amp; Electronic Facilities</button>
+                <button type="button" (click)="scrollTo('article-8')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">8. Fees, Levies &amp; Tariffs</button>
+                <button type="button" (click)="scrollTo('article-9')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">9. Unauthorized Activity &amp; Liability</button>
+                <button type="button" (click)="scrollTo('article-10')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">10. Suspension &amp; Termination</button>
+                <button type="button" (click)="scrollTo('article-11')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">11. Governing Law &amp; Arbitration</button>
+                <button type="button" (click)="scrollTo('article-12')" class="w-full text-left block py-1.5 px-2.5 rounded-lg text-slate-600 hover:text-[#003432] hover:bg-slate-100 transition font-medium">12. Notices &amp; Legal Service</button>
               </nav>
 
               <div class="mt-5 pt-4 border-t border-slate-100 space-y-2">
@@ -331,4 +331,8 @@ import { SystemSettingsService } from '../../../core/services/system-settings.se
 })
 export class TermsComponent {
   systemSettings = inject(SystemSettingsService);
+
+  scrollTo(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }

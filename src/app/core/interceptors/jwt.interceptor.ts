@@ -20,12 +20,22 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(modifiedReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      // Auto-clear stale/expired session on 401 and redirect to appropriate login portal
-      const isAuthEndpoint = req.url.includes('/auth/login') || 
-                             req.url.includes('/auth/verify-pin') || 
-                             req.url.includes('/auth/admin-login');
+      // Auto-clear stale/expired session on 401 — exclude login/PIN/credential-validation endpoints
+      const isAuthOrCredentialCheck =
+        req.url.includes('/auth/login') ||
+        req.url.includes('/auth/verify-pin') ||
+        req.url.includes('/auth/admin-login') ||
+        req.url.includes('/settings/change-password') ||
+        req.url.includes('/settings/change-pin') ||
+        req.url.includes('/transfers/verify-pin');
 
-      if (error.status === 401 && !isAuthEndpoint) {
+      const errorCode = error.error?.status;
+      const isPinOrPasswordMismatch =
+        errorCode === 'INVALID_PIN' ||
+        errorCode === 'INVALID_OLD_PASSWORD' ||
+        errorCode === 'INVALID_OLD_PIN';
+
+      if (error.status === 401 && !isAuthOrCredentialCheck && !isPinOrPasswordMismatch) {
         if (authService.isAdmin()) {
           authService.adminLogout();
         } else {

@@ -147,19 +147,19 @@ import { Loan, AmortizationEntry } from '../../../core/models/bank.models';
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                       <div>
                         <span class="text-slate-400 block">Vehicle:</span>
-                        <strong class="text-slate-700">{{ loan.asset_details.vehicleYear }} {{ loan.asset_details.vehicleMake }} {{ loan.asset_details.vehicleModel }}</strong>
+                        <strong class="text-slate-700">{{ loan.asset_details.vehicleYear || loan.asset_details.year || '—' }} {{ loan.asset_details.vehicleMake || loan.asset_details.make || '' }} {{ loan.asset_details.vehicleModel || loan.asset_details.model || '' }}</strong>
                       </div>
                       <div>
-                        <span class="text-slate-400 block">VIN (Chassis):</span>
-                        <strong class="text-slate-800 font-mono">{{ loan.asset_details.vin || 'Pending Delivery' }}</strong>
+                        <span class="text-slate-400 block">VIN / Dealer:</span>
+                        <strong class="text-slate-800 font-mono">{{ loan.asset_details.vin || loan.asset_details.dealerName || 'Pending Delivery' }}</strong>
                       </div>
                       <div>
                         <span class="text-slate-400 block">Purchase Price:</span>
-                        <strong class="text-slate-700"><span>$</span>{{ loan.asset_details.purchasePrice | number:'1.2-2' }}</strong>
+                        <strong class="text-slate-700"><span>$</span>{{ (loan.asset_details.purchasePrice ?? loan.asset_details.vehicleValue ?? loan.principal_amount) | number:'1.2-2' }}</strong>
                       </div>
                       <div>
-                        <span class="text-slate-400 block">Down Payment:</span>
-                        <strong class="text-emerald-600"><span>$</span>{{ loan.asset_details.downPayment | number:'1.2-2' }}</strong>
+                        <span class="text-slate-400 block">Down Payment / Income:</span>
+                        <strong class="text-emerald-600"><span>$</span>{{ (loan.asset_details.downPayment ?? loan.monthly_income ?? 0) | number:'1.2-2' }}</strong>
                       </div>
                     </div>
                   }
@@ -169,23 +169,23 @@ import { Loan, AmortizationEntry } from '../../../core/models/bank.models';
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                       <div class="col-span-2">
                         <span class="text-slate-400 block">Property Location:</span>
-                        <strong class="text-slate-700">{{ loan.asset_details.propertyAddress }}</strong>
+                        <strong class="text-slate-700">{{ loan.asset_details.propertyAddress || loan.asset_details.address || 'Not provided' }}</strong>
                       </div>
                       <div>
                         <span class="text-slate-400 block">Property Type:</span>
-                        <strong class="text-slate-700">{{ loan.asset_details.propertyType }}</strong>
+                        <strong class="text-slate-700">{{ loan.asset_details.propertyType || 'Residential' }}</strong>
                       </div>
                       <div>
                         <span class="text-slate-400 block">Property Valuation:</span>
-                        <strong class="text-teal-700"><span>$</span>{{ loan.asset_details.propertyValuation | number:'1.2-2' }}</strong>
+                        <strong class="text-teal-700"><span>$</span>{{ (loan.asset_details.propertyValuation ?? loan.asset_details.propertyValue ?? loan.principal_amount) | number:'1.2-2' }}</strong>
                       </div>
                       <div>
                         <span class="text-slate-400 block">Verified Monthly Income:</span>
-                        <strong class="text-emerald-600"><span>$</span>{{ loan.asset_details.monthlyIncome | number:'1.2-2' }}</strong>
+                        <strong class="text-emerald-600"><span>$</span>{{ (loan.asset_details.monthlyIncome ?? loan.monthly_income ?? 0) | number:'1.2-2' }}</strong>
                       </div>
                       <div>
                         <span class="text-slate-400 block">Down Payment Provided:</span>
-                        <strong class="text-slate-700"><span>$</span>{{ loan.asset_details.downPayment | number:'1.2-2' }}</strong>
+                        <strong class="text-slate-700"><span>$</span>{{ (loan.asset_details.downPayment ?? 0) | number:'1.2-2' }}</strong>
                       </div>
                     </div>
                   }

@@ -55,7 +55,7 @@ import { RouterLink } from '@angular/router';
             Choose your signature payment credential
           </h2>
           <p class="text-slate-600 text-sm">
-            From zero-fee daily debit to solid Vault Black metal cards with global airport lounge access.
+            From zero-fee daily debit to solid Obsidian Black metal cards with global airport lounge access.
           </p>
         </div>
 
@@ -79,7 +79,7 @@ import { RouterLink } from '@angular/router';
           <button (click)="activeTier.set('BLACK')"
                   [ngClass]="activeTier() === 'BLACK' ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'"
                   class="px-4 py-2 rounded-xl text-xs font-bold transition">
-            Vault Black Metal
+            Obsidian Black Metal
           </button>
         </div>
 
@@ -93,7 +93,7 @@ import { RouterLink } from '@angular/router';
               <div class="w-full max-w-md h-64 sm:h-72 rounded-3xl p-7 card-metal-dark text-white shadow-2xl border border-slate-700 relative overflow-hidden flex flex-col justify-between animate-fade-in">
                 <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-cyan-500/20 rounded-full blur-2xl"></div>
                 <div class="flex items-center justify-between relative z-10">
-                  <span class="text-xs font-black tracking-widest text-[#0BB4D2]">OBSIDIANTRUSTBANCORP BANK</span>
+                  <span class="text-xs font-black tracking-widest text-[#0BB4D2]">OBSIDIAN TRUST BANK</span>
                   <span class="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded bg-white/10 border border-white/20">BLACK METAL</span>
                 </div>
                 <div class="w-12 h-9 rounded-lg bg-gradient-to-br from-slate-400 to-slate-600 border border-slate-500/50 relative z-10"></div>
@@ -117,7 +117,7 @@ import { RouterLink } from '@angular/router';
             @if (activeTier() === 'PLATINUM') {
               <div class="w-full max-w-md h-64 sm:h-72 rounded-3xl p-7 card-metal-cyan text-white shadow-2xl border border-cyan-400/30 relative overflow-hidden flex flex-col justify-between animate-fade-in">
                 <div class="flex items-center justify-between relative z-10">
-                  <span class="text-xs font-black tracking-widest text-white">OBSIDIANTRUSTBANCORP</span>
+                  <span class="text-xs font-black tracking-widest text-white">OBSIDIAN TRUST</span>
                   <span class="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded bg-white/20 border border-white/30">PLATINUM PRESTIGE</span>
                 </div>
                 <div class="w-12 h-9 rounded-lg bg-gradient-to-br from-amber-200 to-amber-400 border border-amber-600/40 relative z-10"></div>
@@ -141,7 +141,7 @@ import { RouterLink } from '@angular/router';
             @if (activeTier() === 'GOLD') {
               <div class="w-full max-w-md h-64 sm:h-72 rounded-3xl p-7 card-metal-gold text-white shadow-2xl border border-amber-400/40 relative overflow-hidden flex flex-col justify-between animate-fade-in">
                 <div class="flex items-center justify-between relative z-10">
-                  <span class="text-xs font-black tracking-widest text-amber-200">OBSIDIANTRUSTBANCORP</span>
+                  <span class="text-xs font-black tracking-widest text-amber-200">OBSIDIAN TRUST</span>
                   <span class="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded bg-black/20 border border-white/20">GOLD EXECUTIVE</span>
                 </div>
                 <div class="w-12 h-9 rounded-lg bg-gradient-to-br from-amber-200 to-amber-500 border border-amber-700/50 relative z-10"></div>
@@ -165,7 +165,7 @@ import { RouterLink } from '@angular/router';
             @if (activeTier() === 'STANDARD') {
               <div class="w-full max-w-md h-64 sm:h-72 rounded-3xl p-7 card-metal-emerald text-white shadow-2xl border border-emerald-400/30 relative overflow-hidden flex flex-col justify-between animate-fade-in">
                 <div class="flex items-center justify-between relative z-10">
-                  <span class="text-xs font-black tracking-widest text-emerald-200">OBSIDIANTRUSTBANCORP</span>
+                  <span class="text-xs font-black tracking-widest text-emerald-200">OBSIDIAN TRUST</span>
                   <span class="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded bg-white/10 border border-white/20">SAPPHIRE DEBIT</span>
                 </div>
                 <div class="w-12 h-9 rounded-lg bg-gradient-to-br from-amber-200 to-amber-400 border border-amber-600/40 relative z-10"></div>
@@ -194,7 +194,7 @@ import { RouterLink } from '@angular/router';
             @if (activeTier() === 'BLACK') {
               <div class="space-y-4">
                 <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Ultra-High Net Worth Tier</span>
-                <h3 class="text-3xl font-black text-slate-900">Vault Black Metal</h3>
+                <h3 class="text-3xl font-black text-slate-900">Obsidian Black Metal</h3>
                 <p class="text-sm text-slate-600 leading-relaxed">
                   Crafted from 18 grams of blackened tungsten steel. Includes bespoke private underwriting, unlimited worldwide airport lounge access, and a dedicated 24/7 personal executive concierge.
                 </p>

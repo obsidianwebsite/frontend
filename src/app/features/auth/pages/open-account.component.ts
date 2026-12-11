@@ -144,16 +144,16 @@ import { SystemSettingsService } from '../../../core/services/system-settings.se
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">First Name *</label>
-                  <input type="text" [(ngModel)]="form.firstName" name="firstName" required minlength="6"
-                         class="floating-input text-xs" placeholder="Min. 6 characters (e.g. Alistair)">
-                  <span class="text-[10px] text-slate-400 mt-0.5 block">Firstname must specify at least 6 characters.</span>
+                  <input type="text" [(ngModel)]="form.firstName" name="firstName" required minlength="2"
+                         class="floating-input text-xs" placeholder="First Name (e.g. Alistair)">
+                  <span class="text-[10px] text-slate-400 mt-0.5 block">Enter your legal first name (min. 2 characters).</span>
                 </div>
 
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">Last Name *</label>
-                  <input type="text" [(ngModel)]="form.lastName" name="lastName" required minlength="6"
-                         class="floating-input text-xs" placeholder="Min. 6 characters (e.g. Sterling)">
-                  <span class="text-[10px] text-slate-400 mt-0.5 block">Lastname must specify at least 6 characters.</span>
+                  <input type="text" [(ngModel)]="form.lastName" name="lastName" required minlength="2"
+                         class="floating-input text-xs" placeholder="Last Name (e.g. Sterling)">
+                  <span class="text-[10px] text-slate-400 mt-0.5 block">Enter your legal last name (min. 2 characters).</span>
                 </div>
 
                 <div>
@@ -247,14 +247,14 @@ import { SystemSettingsService } from '../../../core/services/system-settings.se
                 </div>
 
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">New Password (6–10 chars) *</label>
-                  <input type="password" [(ngModel)]="form.password" name="password" required minlength="6" maxlength="10"
+                  <label class="block text-xs font-bold text-slate-700 mb-1">New Password (6–64 chars) *</label>
+                  <input type="password" [(ngModel)]="form.password" name="password" required minlength="6" maxlength="64"
                          class="floating-input text-xs" placeholder="••••••••">
                 </div>
 
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">Confirm Password *</label>
-                  <input type="password" [(ngModel)]="form.confirmPassword" name="confirmPassword" required minlength="6" maxlength="10"
+                  <input type="password" [(ngModel)]="form.confirmPassword" name="confirmPassword" required minlength="6" maxlength="64"
                          class="floating-input text-xs" placeholder="••••••••">
                 </div>
 
@@ -417,8 +417,8 @@ export class OpenAccountComponent {
       return;
     }
 
-    if (this.form.firstName.length < 6 || this.form.lastName.length < 6) {
-      this.modalService.alert('Validation Error', 'First Name and Last Name must each specify at least 6 characters.', 'warning');
+    if (this.form.firstName.trim().length < 2 || this.form.lastName.trim().length < 2) {
+      this.modalService.alert('Validation Error', 'First Name and Last Name must each be at least 2 characters.', 'warning');
       return;
     }
 

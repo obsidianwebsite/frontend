@@ -173,6 +173,22 @@ import { SystemSettingsService } from '../../../core/services/system-settings.se
               <span>Loan Applications</span>
             </a>
 
+            <a routerLink="/admin/grants" 
+               routerLinkActive="bg-[#0BB4D2] text-white shadow-sm font-bold"
+               (click)="mobileMenuOpen.set(false)"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>Grant Applications</span>
+            </a>
+
+            <a routerLink="/admin/tax" 
+               routerLinkActive="bg-[#0BB4D2] text-white shadow-sm font-bold"
+               (click)="mobileMenuOpen.set(false)"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+              <span>Tax Refunds</span>
+            </a>
+
             <a routerLink="/admin/support" 
                routerLinkActive="bg-[#0BB4D2] text-white shadow-sm font-bold"
                (click)="mobileMenuOpen.set(false)"
@@ -415,6 +431,39 @@ import { SystemSettingsService } from '../../../core/services/system-settings.se
                 <div>
                   <div class="font-bold text-slate-800">Support Desk</div>
                   <div class="text-[10px] text-slate-500">Live Inquiries</div>
+                </div>
+              </a>
+
+              <a routerLink="/admin/grants" (click)="moreSheetOpen.set(false)"
+                 class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#0BB4D2] transition">
+                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-800">Grants</div>
+                  <div class="text-[10px] text-slate-500">Grant Queue</div>
+                </div>
+              </a>
+
+              <a routerLink="/admin/tax" (click)="moreSheetOpen.set(false)"
+                 class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#0BB4D2] transition">
+                <div class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center font-bold shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-800">Tax Refunds</div>
+                  <div class="text-[10px] text-slate-500">IRS Claims</div>
+                </div>
+              </a>
+
+              <a routerLink="/admin/settings" (click)="moreSheetOpen.set(false)"
+                 class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#0BB4D2] transition">
+                <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-800">Setup &amp; Branding</div>
+                  <div class="text-[10px] text-slate-500">System Config</div>
                 </div>
               </a>
 

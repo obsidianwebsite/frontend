@@ -77,7 +77,7 @@ import { SystemSettingsService } from '../../../core/services/system-settings.se
                   </label>
                   <div class="relative">
                     <input type="email" [(ngModel)]="email" name="email" required
-                           placeholder="admin@obsidiantrustbancorp.com"
+                           placeholder="admin@otbplcfin.com"
                            class="w-full rounded-xl border border-teal-700/50 bg-[#001c1c] px-4 py-3 text-xs sm:text-sm text-white placeholder-slate-500 outline-none transition focus:border-[#0BB4D2] focus:ring-2 focus:ring-[#0BB4D2]/20 font-mono">
                   </div>
                 </div>

@@ -130,8 +130,9 @@ import { AuthService } from '../../../../core/services/auth.service';
                         <td class="px-5 py-3.5 font-bold font-tabular text-slate-900">&#36;{{ sub.allocated_amount | number:'1.2-2' }}</td>
                         <td class="px-5 py-3.5 font-bold text-emerald-600 font-tabular">{{ sub.win_rate }}%</td>
                         <td class="px-5 py-3.5">
-                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            Active Sync
+                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border"
+                                [ngClass]="sub.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'">
+                            {{ sub.status === 'ACTIVE' ? 'Active Sync' : sub.status }}
                           </span>
                         </td>
                       </tr>
@@ -341,6 +342,9 @@ export class CopyTradingComponent implements OnInit {
           type: 'success'
         });
         this.loadSubscriptions();
+        this.loadMasters();
+        this.loadBalance();
+        this.authService.loadProfile().subscribe();
       },
       error: (err) => {
         this.submitting.set(false);

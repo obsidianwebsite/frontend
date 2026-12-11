@@ -215,7 +215,7 @@ interface ChatMessage {
                     class="shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-teal-50 hover:border-teal-300 text-slate-700 text-[10.5px] font-semibold transition border border-slate-200 shadow-2xs">
               ⚡ Wire Fees &amp; Speed
             </button>
-            <button (click)="sendPreset('How do I request a Vault Black metal card?')"
+            <button (click)="sendPreset('How do I request an Obsidian Black metal card?')"
                     class="shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-teal-50 hover:border-teal-300 text-slate-700 text-[10.5px] font-semibold transition border border-slate-200 shadow-2xs">
               💳 Black Metal Card
             </button>
@@ -281,7 +281,7 @@ export class ChatbotWidgetComponent implements AfterViewChecked {
     {
       id: 'welcome',
       sender: 'bot',
-      text: '### Welcome to Obsidian Trust Bancorp!\nI am **VaultBot AI**, your 24/7 sovereign banking concierge and treasury assistant.\n\nAsk me about your live account balance, SWIFT wire coordinates, statutory **COT / IMF** clearance codes, payment cards, commercial loans, or connect directly with our human compliance officers.',
+      text: '### Welcome to Obsidian Trust Bancorp!\nI am **Obsidian AI Concierge**, your 24/7 commercial banking and treasury assistant.\n\nAsk me about your live account balance, SWIFT wire coordinates, compliance protocols, payment cards, commercial loans, or connect directly with our human support officers.',
       time: 'Just now',
       suggestedActions: [
         { label: 'Check Balance', link: '/e-banking/overview' },
@@ -290,6 +290,8 @@ export class ChatbotWidgetComponent implements AfterViewChecked {
       ]
     }
   ]);
+
+  private lastMessageCount = 1;
 
   toggleOpen(): void {
     this.isOpen.update(v => !v);
@@ -397,7 +399,14 @@ export class ChatbotWidgetComponent implements AfterViewChecked {
     // 5. Code tags (`code`)
     out = out.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-900 font-mono text-[10.5px] font-bold border border-teal-200/80">$1</code>');
 
-    // 6. Tables (| col | col | col | or | col | col |)
+    // 5b. Markdown Links ([label](/internal-path))
+    out = out.replace(/\[([^\]]+)\]\((\/[^\s)]+)\)/g, '<a href="$2" class="text-[#0BB4D2] underline font-semibold hover:text-[#003432]">$1</a>');
+
+    // 6. Tables (4-col, 3-col, or 2-col)
+    out = out.replace(/^\|([^|\n]+)\|([^|\n]+)\|([^|\n]+)\|([^|\n]+)\|$/gim, (match, c1, c2, c3, c4) => {
+      if (c1.includes('---')) return '';
+      return `<div class="grid grid-cols-4 gap-1 py-1 px-2 rounded-lg bg-slate-50 border border-slate-100 my-1 text-[10px]"><span class="font-bold text-slate-800">${c1.trim()}</span><span class="text-teal-700 font-medium">${c2.trim()}</span><span class="text-slate-600">${c3.trim()}</span><span class="text-slate-500">${c4.trim()}</span></div>`;
+    });
     out = out.replace(/^\|([^|\n]+)\|([^|\n]+)\|([^|\n]+)\|$/gim, (match, c1, c2, c3) => {
       if (c1.includes('---')) return '';
       return `<div class="grid grid-cols-3 gap-1 py-1 px-2 rounded-lg bg-slate-50 border border-slate-100 my-1 text-[10.5px]"><span class="font-bold text-slate-800">${c1.trim()}</span><span class="text-teal-700 font-medium">${c2.trim()}</span><span class="text-slate-600">${c3.trim()}</span></div>`;
@@ -418,7 +427,12 @@ export class ChatbotWidgetComponent implements AfterViewChecked {
   }
 
   ngAfterViewChecked(): void {
-    this.scrollToBottom();
+    // Only auto-scroll when a new message arrives so user scrolling is never hijacked
+    const count = this.messages().length;
+    if (count !== this.lastMessageCount) {
+      this.lastMessageCount = count;
+      this.scrollToBottom();
+    }
   }
 
   private scrollToBottom(): void {

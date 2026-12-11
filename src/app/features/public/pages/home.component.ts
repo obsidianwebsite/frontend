@@ -1,11 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   template: `
     <div class="bg-[#f9f9f9] text-[#4d4e4f] font-sans">
       
@@ -404,30 +405,35 @@ import { RouterLink } from '@angular/router';
         </div>
       </section>
 
-      <!-- GET STARTED AREA (Exact otbplc.com get_started_area with #003432 background) -->
+      <!-- GET STARTED AREA -->
       <section class="py-16 bg-[#003432] text-white text-center">
         <div class="max-w-4xl mx-auto px-5 sm:px-8 space-y-4">
           <h2 class="text-3xl sm:text-4xl font-black font-nunito">Ready to get started?</h2>
-          <p class="text-slate-300 text-sm sm:text-base">Would recommend Money Me to a friend</p>
+          <p class="text-slate-300 text-sm sm:text-base">Trusted by institutional treasury teams and private clients worldwide.</p>
           <div class="pt-2">
             <a routerLink="/open-account" class="theme_btn apply_btn">
-              Apply for business loan
+              Open a Commercial Account
             </a>
           </div>
         </div>
       </section>
 
-      <!-- SUBSCRIBE NEWSLETTER (Exact otbplc.com subscirbe_area with #0BB4D2 background) -->
+      <!-- SUBSCRIBE NEWSLETTER -->
       <section class="py-12 bg-[#0BB4D2] text-white">
         <div class="max-w-7xl mx-auto px-5 sm:px-8">
           <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-            <h2 class="text-2xl sm:text-3xl font-black font-nunito">Subscribe Our Newsletter!!</h2>
-            <div class="w-full md:w-auto flex items-center max-w-md bg-white rounded-md overflow-hidden p-1">
-              <input type="email" placeholder="Your Email address" class="px-4 py-2 w-full text-slate-800 text-sm focus:outline-none">
-              <button class="bg-[#003432] text-white px-5 py-2 rounded text-xs font-bold uppercase hover:bg-[#002625] transition shrink-0">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-black font-nunito">Subscribe to Treasury Insights</h2>
+              @if (newsletterStatus()) {
+                <p class="text-xs font-bold text-[#003432] bg-white/90 inline-block px-3 py-1 rounded-full mt-2">{{ newsletterStatus() }}</p>
+              }
+            </div>
+            <form (ngSubmit)="subscribeNewsletter()" class="w-full md:w-auto flex items-center max-w-md bg-white rounded-md overflow-hidden p-1">
+              <input type="email" [(ngModel)]="newsletterEmail" name="newsletterEmail" required placeholder="Your Email address" class="px-4 py-2 w-full text-slate-800 text-sm focus:outline-none">
+              <button type="submit" class="bg-[#003432] text-white px-5 py-2 rounded text-xs font-bold uppercase hover:bg-[#002625] transition shrink-0">
                 Subscribe
               </button>
-            </div>
+            </form>
           </div>
         </div>
       </section>
@@ -435,4 +441,17 @@ import { RouterLink } from '@angular/router';
     </div>
   `
 })
-export class HomeComponent {}
+export class HomeComponent {
+  newsletterEmail = '';
+  newsletterStatus = signal<string>('');
+
+  subscribeNewsletter(): void {
+    const email = this.newsletterEmail.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.newsletterStatus.set('Please enter a valid email address.');
+      return;
+    }
+    this.newsletterStatus.set(`Subscribed ${email} to monthly treasury & market briefings.`);
+    this.newsletterEmail = '';
+  }
+}

@@ -148,7 +148,18 @@ export class AuthService {
 
   // Stage 2: PIN verification
   verifyPinStage2(pin: string): Observable<Stage2Response> {
-    const preAuthToken = this.preAuthData()?.token || sessionStorage.getItem(this.PREAUTH_KEY);
+    let preAuthToken = this.preAuthData()?.token || null;
+    if (!preAuthToken) {
+      const raw = sessionStorage.getItem(this.PREAUTH_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          preAuthToken = parsed?.token || raw;
+        } catch {
+          preAuthToken = raw;
+        }
+      }
+    }
     return this.http.post<Stage2Response>('/api/v1/auth/verify-pin-stage2', { pin, preAuthToken }).pipe(
       tap((res) => {
         if (res.status === 'SUCCESS' && res.token) {

@@ -321,21 +321,22 @@ export class LoansComponent implements OnInit {
     loanType: 'CAR_LOAN' as 'CAR_LOAN' | 'MORTGAGE',
     principalAmount: 55000 as number | null,
     termMonths: 48,
-    monthlyIncome: 12500 as number | null,
-    carMake: 'Mercedes-Benz',
-    carModel: 'E-Class Sedan',
-    carYear: 2024,
-    carVin: 'WDDZF4KB1RA998822',
-    propertyType: 'Penthouse Apartment',
-    propertyAddress: 'Canary Wharf Tower, London E14 5AB',
-    employer: 'Executive Director, Vance Holdings',
-    downPayment: 15000
+    monthlyIncome: null as number | null,
+    carMake: '',
+    carModel: '',
+    carYear: new Date().getFullYear(),
+    carVin: '',
+    propertyType: 'Residential',
+    propertyAddress: '',
+    employer: '',
+    downPayment: 0
   };
 
   estimatedMonthlyPayment(): number {
     const P = this.applyForm.principalAmount || 0;
     const n = this.applyForm.termMonths || 12;
-    const apr = this.applyForm.loanType === 'CAR_LOAN' ? 0.055 : 0.042;
+    // Matches backend origination APRs: 6.20% CAR_LOAN, 4.80% MORTGAGE
+    const apr = this.applyForm.loanType === 'CAR_LOAN' ? 0.062 : 0.048;
     const r = apr / 12;
     if (P <= 0 || n <= 0) return 0;
     const factor = Math.pow(1 + r, n);

@@ -48,14 +48,14 @@ import { SystemSettingsService } from '../../../core/services/system-settings.se
                 Navigation
               </h3>
               <nav class="space-y-1.5 text-xs font-medium text-slate-600">
-                <a href="#priv-1" class="block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">1. Scope &amp; Legal Framework</a>
-                <a href="#priv-2" class="block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">2. Information We Collect</a>
-                <a href="#priv-3" class="block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">3. How Information Is Utilized</a>
-                <a href="#priv-4" class="block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">4. Information Sharing &amp; Disclosures</a>
-                <a href="#priv-5" class="block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">5. Cryptographic Security Standards</a>
-                <a href="#priv-6" class="block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">6. Data Subject Rights &amp; Access</a>
-                <a href="#priv-7" class="block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">7. Cookie &amp; Telemetry Notice</a>
-                <a href="#priv-8" class="block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">8. DPO Contact &amp; Inquiries</a>
+                <button type="button" (click)="scrollTo('priv-1')" class="w-full text-left block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">1. Scope &amp; Legal Framework</button>
+                <button type="button" (click)="scrollTo('priv-2')" class="w-full text-left block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">2. Information We Collect</button>
+                <button type="button" (click)="scrollTo('priv-3')" class="w-full text-left block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">3. How Information Is Utilized</button>
+                <button type="button" (click)="scrollTo('priv-4')" class="w-full text-left block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">4. Information Sharing &amp; Disclosures</button>
+                <button type="button" (click)="scrollTo('priv-5')" class="w-full text-left block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">5. Cryptographic Security Standards</button>
+                <button type="button" (click)="scrollTo('priv-6')" class="w-full text-left block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">6. Data Subject Rights &amp; Access</button>
+                <button type="button" (click)="scrollTo('priv-7')" class="w-full text-left block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">7. Cookie &amp; Telemetry Notice</button>
+                <button type="button" (click)="scrollTo('priv-8')" class="w-full text-left block py-1.5 px-2.5 rounded-lg hover:text-[#003432] hover:bg-slate-100 transition">8. DPO Contact &amp; Inquiries</button>
               </nav>
 
               <div class="mt-5 pt-4 border-t border-slate-100 space-y-2">
@@ -163,4 +163,8 @@ import { SystemSettingsService } from '../../../core/services/system-settings.se
 })
 export class PrivacyComponent {
   systemSettings = inject(SystemSettingsService);
+
+  scrollTo(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
